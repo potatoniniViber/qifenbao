@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>七分饱 · 诚实尺</title>
+    <style>
+        /* ===== 全局 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+        }
+        body {
+            background: #f5f2eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            margin: 0;
+        }
+        .container {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 48px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06);
+            padding: 36px 24px 52px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .container.gold {
+            background: #faf6e6;
+            box-shadow: 0 0 0 4px #e6c87c inset;
+        }
+        .container.over {
+            background: #fcf0ec;
+            box-shadow: 0 0 0 4px #e6a090 inset;
+        }
+
+        /* ===== 标题 ===== */
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3e2f;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .subhead {
+            text-align: center;
+            color: #8b9a8c;
+            font-size: 14px;
+            font-weight: 400;
+            margin-bottom: 18px;
+            border-bottom: 1px dashed #e0e6e0;
+            padding-bottom: 14px;
+        }
+        .subhead span {
+            background: #eaf3ea;
+            padding: 2px 14px;
+            border-radius: 30px;
+            color: #3d6b41;
+            font-weight: 500;
+        }
+
+        /* ===== 右上角洞察图标 ===== */
+        .dash-icon {
+            position: absolute;
+            top: 32px;
+            right: 24px;
+            font-size: 24px;
+            cursor: pointer;
+            background: #f4f7f4;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e0e8e0;
+            transition: 0.2s;
+            user-select: none;
+            z-index: 10;
+            text-decoration: none;
+            color: #2d3e2f;
+        }
+        .dash-icon:active {
+            background: #e8eee8;
+            transform: scale(0.92);
+        }
+
+        /* ===== 时间轴 ===== */
+        .timer-axis {
+            text-align: center;
+            font-size: 15px;
+            color: #4a6a4a;
+            background: #f4f7f4;
+            padding: 12px 16px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+            border: 1.5px solid #e0e8e0;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .timer-axis:active {
+            background: #e8eee8;
+            transform: scale(0.97);
+        }
+        .timer-axis span {
+            color: #2d3e2f;
+            font-weight: 700;
+        }
+        .timer-axis .hint-text {
+            font-size: 13px;
+            font-weight: 400;
+            color: #8b9a8c;
+            margin-left: 8px;
+        }
+
+        /* ===== 圆环 ===== */
+        .ring-wrapper {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 8px auto 18px;
+        }
+        .ring-wrapper svg {
+            transform: rotate(-90deg);
+            width: 220px;
+            height: 220px;
+        }
+        .ring-bg {
+            fill: none;
+            stroke: #edf2ed;
+            stroke-width: 14;
+        }
+        .ring-progress {
+            fill: none;
+            stroke: #4a7c4f;
+            stroke-width: 14;
+            stroke-linecap: round;
+            stroke-dasharray: 565.48;
+            stroke-dashoffset: 565.48;
+            transition: stroke-dashoffset 0.15s ease, stroke 0.3s ease;
+        }
+        .ring-progress.warning {
+            stroke: #e6b85c;
+        }
+        .ring-progress.danger {
+            stroke: #d97a6a;
+        }
+
+        .center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            width: 160px;
+        }
+        .center-text .percent {
+            font-size: 44px;
+            font-weight: 700;
+            color: #2d3e2f;
+            line-height: 1.1;
+        }
+        .center-text .percent span {
+            font-size: 26px;
+            font-weight: 300;
+            color: #8b9a8c;
+        }
+        .center-text .guide-question {
+            font-size: 15px;
+            color: #4a6a4a;
+            margin-top: 8px;
+            font-weight: 500;
+            line-height: 1.4;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.6);
+            border-radius: 40px;
+            padding: 4px 12px;
+            backdrop-filter: blur(2px);
+            border: 1px solid #edf2ed;
+        }
+
+        /* ===== 滑块 ===== */
+        .slider-container {
+            padding: 0 4px;
+            margin-top: 12px;
+            margin-bottom: 4px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #dce4dc, #4a7c4f);
+            outline: none;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #4a7c4f;
+            box-shadow: 0 4px 12px rgba(74, 124, 79, 0.3);
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.05);
+        }
+        input[type="range"]:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        input[type="range"]:disabled::-webkit-slider-thumb {
+            background: #ddd;
+            border-color: #aaa;
+            cursor: not-allowed;
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b0a89a;
+            margin-top: 6px;
+            padding: 0 2px;
+        }
+
+        /* ===== 底部统计 ===== */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0 0;
+            padding: 14px 18px;
+            background: #f8faf7;
+            border-radius: 40px;
+            font-size: 14px;
+            color: #4a5c4a;
+        }
+        .stats span {
+            font-weight: 600;
+            color: #2d3e2f;
+            font-size: 18px;
+        }
+        .stats .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stats .stat-item .emoji {
+            font-size: 16px;
+            margin-right: 2px;
+        }
+
+        /* ===== 验证小贴士（用餐结束后显示） ===== */
+        .verify-tip {
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: #f0f7f0;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #4a6a4a;
+            text-align: center;
+            border: 1px solid #dce8dc;
+            display: none;
+            line-height: 1.5;
+        }
+        .verify-tip.show {
+            display: block;
+        }
+        .verify-tip .highlight {
+            font-weight: 600;
+            color: #2d6a2d;
+        }
+
+        /* ===== 餐后弹窗 ===== */
+        .post-meal-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(60, 50, 40, 0.25);
+            backdrop-filter: blur(6px);
+            border-radius: 48px;
+            z-index: 80;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .post-meal-overlay.active { display: flex; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .post-meal-card {
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 32px 24px 28px;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+            text-align: center;
+            border: 1px solid #eee8e0;
+        }
+        .post-meal-card .pm-icon { font-size: 44px; margin-bottom: 4px; }
+        .post-meal-card .pm-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d3e2f;
+            margin-bottom: 4px;
+        }
+        .post-meal-card .pm-desc {
+            font-size: 15px;
+            color: #6a7f6a;
+            margin-bottom: 20px;
+        }
+        .pm-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .pm-option {
+            background: #f4f0ea;
+            border: 2px solid transparent;
+            border-radius: 60px;
+            padding: 14px 0;
+            font-size: 17px;
+            font-weight: 500;
+            color: #2d3e2f;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+        }
+        .pm-option:active { transform: scale(0.96); background: #e8e4dc; }
+
+        /* ===== 数据看板 ===== */
+        .dashboard {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            gap: 16px;
+            margin-top: 4px;
+        }
+        .dashboard.active {
+            display: flex;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 48px;
+            padding: 36px 24px 52px;
+            z-index: 90;
+            animation: fadeIn 0.3s ease;
+        }
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .dash-header h3 { font-size: 20px; color: #2d3e2f; }
+        .dash-header .btn-close-dash {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #8a9a8a;
+            padding: 0 8px;
+        }
+        .insight-box {
+            background: #f4f7f0;
+            border-radius: 24px;
+            padding: 18px 20px;
+            border-left: 6px solid #4a7c4f;
+        }
+        .insight-box .insight-title {
+            font-weight: 600;
+            color: #2d3e2f;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+        .insight-box .insight-text {
+            font-size: 15px;
+            color: #4a6a4a;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+        .history-list {
+            flex: 1;
+            max-height: 200px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 4px;
+        }
+        .history-item {
+            background: #f8f5ef;
+            padding: 10px 16px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            border: 1px solid #ede8e0;
+        }
+        .history-item .h-time { color: #6a7f6a; }
+        .history-item .h-result { font-weight: 500; }
+        .history-item .h-result.gold { color: #b8860b; }
+        .history-item .h-result.over { color: #b05a4a; }
+        .history-item .h-result.fail { color: #8a7a6a; }
+        .empty-history {
+            color: #b0a89a;
+            text-align: center;
+            padding: 24px 0;
+            font-size: 15px;
+        }
+        .dash-footer {
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+        }
+        .dash-footer .btn-clear {
+            background: none;
+            border: 1px solid #ddd6cc;
+            border-radius: 40px;
+            padding: 8px 24px;
+            color: #8a7a6a;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .dash-footer .btn-clear:active { background: #f0ece4; }
+    </style>
+</head>
+<body>
+<div class="container" id="appContainer">
+
+    <!-- ===== 右上角洞察图标 ===== -->
+    <div class="dash-icon" id="dashIcon" onclick="openDashboard()">📊</div>
+
+    <!-- ===== 标题 ===== -->
+    <h1>🍽️ 七分饱 · 诚实尺</h1>
+    <div class="subhead">拖拽刻度，感知身体 · <span>正念吃饭</span></div>
+
+    <!-- ===== 时间轴 ===== -->
+    <div class="timer-axis" id="timerAxis">
+        ⏱️ 已用餐：<span id="elapsedTime">00:00</span>
+        <span class="hint-text" id="timerHint">👆 点击开始</span>
+    </div>
+
+    <!-- ===== 圆环 ===== -->
+    <div class="ring-wrapper">
+        <svg viewBox="0 0 190 190">
+            <circle class="ring-bg" cx="95" cy="95" r="90"/>
+            <circle class="ring-progress" id="ringProgress" cx="95" cy="95" r="90"/>
+        </svg>
+        <div class="center-text">
+            <div class="percent" id="percentDisplay">0<span>%</span></div>
+            <div class="guide-question" id="guideQuestion">🤔 点击上方开始用餐</div>
+        </div>
+    </div>
+
+    <!-- ===== 滑块 ===== -->
+    <div class="slider-container">
+        <input type="range" id="satiationSlider" min="0" max="100" value="0" step="1" disabled>
+        <div class="slider-labels">
+            <span>0% (刚开吃)</span>
+            <span>100% (撑)</span>
+        </div>
+    </div>
+
+    <!-- ===== 底部统计 ===== -->
+    <div class="stats">
+        <div class="stat-item"><span class="emoji">🏆</span> 今天自律停止 <span id="stopCount">0</span> 次</div>
+        <div class="stat-item"><span class="emoji">⚡</span> 当前状态 <span id="stateTag">未开始</span></div>
+    </div>
+
+    <!-- ===== 验证小贴士 ===== -->
+    <div class="verify-tip" id="verifyTip">
+        💡 下一餐前 <span class="highlight">30-60分钟</span> 刚好饿 = 上顿七分饱 ✅<br>
+        提前饿了 = 吃少了 ⚠️ &nbsp;·&nbsp; 到饭点还不饿 = 吃多了 🛑
+    </div>
+
+    <!-- ===== 餐后弹窗 ===== -->
+    <div class="post-meal-overlay" id="postMealOverlay">
+        <div class="post-meal-card">
+            <div class="pm-icon">🤔</div>
+            <div class="pm-title">这一餐，你的感觉是？</div>
+            <div class="pm-desc">诚实选择，帮你更了解自己</div>
+            <div class="pm-options" id="pmOptions">
+                <button class="pm-option" data-feeling="just">😊 刚刚好，舒服</button>
+                <button class="pm-option" data-feeling="over">😣 有点撑了</button>
+                <button class="pm-option" data-feeling="under">😕 还没饱，还能吃</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 数据看板 ===== -->
+    <div class="dashboard" id="dashboardView">
+        <div class="dash-header">
+            <h3>📊 我的身体数据</h3>
+            <button class="btn-close-dash" onclick="closeDashboard()">✕</button>
+        </div>
+        <div class="insight-box">
+            <div class="insight-title">🧠 个性化洞察</div>
+            <div class="insight-text" id="insightText">记录至少 3 次用餐后，专属你的规律就会出现。</div>
+        </div>
+        <div style="font-weight:600; color:#2d3e2f; font-size:15px; margin-top:2px;">📋 历史记录</div>
+        <div class="history-list" id="historyList"><div class="empty-history">还没有记录</div></div>
+        <div class="dash-footer">
+            <button class="btn-clear" onclick="clearAllData()">清空所有数据</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ===== DOM =====
+        const container = document.getElementById('appContainer');
+        const ringProgress = document.getElementById('ringProgress');
+        const percentDisplay = document.getElementById('percentDisplay');
+        const guideQuestion = document.getElementById('guideQuestion');
+        const slider = document.getElementById('satiationSlider');
+        const elapsedTimeSpan = document.getElementById('elapsedTime');
+        const timerHint = document.getElementById('timerHint');
+        const timerAxis = document.getElementById('timerAxis');
+        const stopCountSpan = document.getElementById('stopCount');
+        const stateTag = document.getElementById('stateTag');
+        const verifyTip = document.getElementById('verifyTip');
+        const postMealOverlay = document.getElementById('postMealOverlay');
+        const pmOptions = document.getElementById('pmOptions');
+        const dashboardView = document.getElementById('dashboardView');
+        const insightText = document.getElementById('insightText');
+        const historyList = document.getElementById('historyList');
+
+        // ===== 常量 =====
+        const CIRCUMFERENCE = 565.48;
+        const GOLD_POINT = 70;
+
+        // ============================================================
+        // 1️⃣ 文案：每5%一个引导问题（融入下一餐验证法）
+        // ============================================================
+        const QUESTION_MAP = [
+            [0, 4, '🍽️ 刚开始吃，胃里还是空的'],
+            [5, 9, '🥢 吃了几口，胃里还没什么感觉'],
+            [10, 14, '🍚 胃里刚垫了个底'],
+            [15, 19, '😌 饥饿感明显下降了'],
+            [20, 24, '🫗 胃里还是空落落的'],
+            [25, 29, '🤔 有东西了，但完全没感觉"饱"'],
+            [30, 34, '🫙 胃底铺了一层，上面还是空的'],
+            [35, 39, '🥣 胃里装了约1/3，胃还很松弛'],
+            [40, 44, '🍜 有填充感了，但距离饱还远'],
+            [45, 49, '🧐 能感觉到食物在胃里了'],
+            [50, 54, '⚖️ 胃里填充了约一半，胃壁依然松弛'],
+            [55, 59, '😋 有点感觉了，但还想继续吃'],
+            [60, 64, '🧘 有明确的存在感，胃壁开始有轻微张力'],
+            [65, 69, '👀 饱腹感正在上升，留意身体信号'],
+            [70, 74, '✨ 黄金信号！可吃可不吃。约1.5-2拳头量。记住这个感觉，下一餐前验证：提前饿了=吃少了，到饭点还不饿=吃多了'],
+            [75, 79, '✅ 已有饱足感，对食物的兴趣明显下降'],
+            [80, 84, '😐 胃里感觉满了，胃壁开始有拉伸感'],
+            [85, 89, '😣 感觉有点撑了，胃壁明显被撑开'],
+            [90, 94, '😖 吃多了，胃有点不舒服'],
+            [95, 99, '🤢 很撑了，胃胀得难受'],
+            [100, 100, '💔 极度饱胀，一口都吃不下了']
+        ];
+
+        function getQuestion(val) {
+            for (let item of QUESTION_MAP) {
+                if (val >= item[0] && val <= item[1]) return item[2];
+            }
+            return '🤔 拖动滑块，感受身体变化';
+        }
+
+        // ===== State =====
+        let currentValue = 0;
+        let isEating = false;
+        let mealStartTime = null;
+        let timerInterval = null;
+        let stopCount = parseInt(localStorage.getItem('sevenFullStopCount')) || 0;
+        let sessionData = {
+            startTime: null,
+            stopValue: null,
+            postFeeling: null,
+            triggeredGold: false
+        };
+        let history = [];
+
+        function loadHistory() {
+            try {
+                const data = localStorage.getItem('sevenFullHistory');
+                history = data ? JSON.parse(data) : [];
+            } catch(e) { history = []; }
+        }
+        function saveHistory() {
+            localStorage.setItem('sevenFullHistory', JSON.stringify(history));
+        }
+        loadHistory();
+        stopCountSpan.innerText = stopCount;
+
+        // ===== 更新UI =====
+        function updateUI(value) {
+            const val = Math.min(100, Math.max(0, value));
+            currentValue = val;
+
+            const offset = CIRCUMFERENCE - (val / 100) * CIRCUMFERENCE;
+            ringProgress.setAttribute('stroke-dashoffset', offset);
+            percentDisplay.innerHTML = `${Math.round(val)}<span>%</span>`;
+            guideQuestion.innerText = getQuestion(val);
+
+            ringProgress.classList.remove('warning', 'danger');
+            container.classList.remove('gold', 'over');
+            if (val >= 70 && val < 80) {
+                ringProgress.classList.add('warning');
+                container.classList.add('gold');
+            } else if (val >= 80) {
+                ringProgress.classList.add('danger');
+                container.classList.add('over');
+            }
+            slider.value = val;
+
+            if (!isEating && val === 0) {
+                stateTag.innerText = '未开始';
+            } else if (!isEating && val > 0) {
+                stateTag.innerText = '已结束';
+            } else if (isEating) {
+                if (val < 20) stateTag.innerText = '饥饿中';
+                else if (val < 50) stateTag.innerText = '进食中';
+                else if (val < 70) stateTag.innerText = '接近七分饱';
+                else if (val < 80) stateTag.innerText = '七分饱 ✅';
+                else if (val < 90) stateTag.innerText = '八分饱 ⚠️';
+                else stateTag.innerText = '吃撑了 🛑';
+            }
+
+            if (val >= GOLD_POINT && val < 80 && isEating && !sessionData.triggeredGold) {
+                sessionData.triggeredGold = true;
+                if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+                stopCount += 1;
+                stopCountSpan.innerText = stopCount;
+                localStorage.setItem('sevenFullStopCount', stopCount);
+            }
+        }
+
+        // ===== 计时器 =====
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            isEating = true;
+            mealStartTime = Date.now();
+            sessionData.startTime = mealStartTime;
+            sessionData.triggeredGold = false;
+            timerHint.innerText = '⏳ 用餐中...';
+            slider.disabled = false;
+            verifyTip.classList.remove('show');
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - mealStartTime) / 1000);
+                const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const secs = String(elapsed % 60).padStart(2, '0');
+                elapsedTimeSpan.innerText = `${mins}:${secs}`;
+            }, 300);
+            updateUI(currentValue);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isEating = false;
+            sessionData.stopValue = currentValue;
+            timerHint.innerText = '✅ 已结束，点击重新开始';
+            slider.disabled = true;
+            // 显示验证小贴士
+            if (currentValue > 0) {
+                verifyTip.classList.add('show');
+            }
+        }
+
+        function resetAll() {
+            stopTimer();
+            isEating = false;
+            sessionData = { startTime: null, stopValue: null, postFeeling: null, triggeredGold: false };
+            elapsedTimeSpan.innerText = '00:00';
+            timerHint.innerText = '👆 点击开始';
+            slider.disabled = true;
+            container.classList.remove('gold', 'over');
+            ringProgress.classList.remove('warning', 'danger');
+            verifyTip.classList.remove('show');
+            updateUI(0);
+            stateTag.innerText = '未开始';
+            guideQuestion.innerText = '🤔 点击上方开始用餐';
+        }
+
+        // ===== 时间轴点击 =====
+        timerAxis.addEventListener('click', function() {
+            if (!isEating) {
+                if (currentValue > 0) resetAll();
+                startTimer();
+                slider.disabled = false;
+                if (parseInt(slider.value) === 0) {
+                    guideQuestion.innerText = '🍽️ 开始享受美食，拖动滑块记录感受';
+                }
+                updateUI(parseInt(slider.value));
+            } else {
+                stopTimer();
+                postMealOverlay.classList.add('active');
+            }
+        });
+
+        // ===== 滑块事件 =====
+        slider.addEventListener('input', function(e) {
+            updateUI(parseInt(e.target.value));
+        });
+
+        // ===== 餐后感觉 =====
+        pmOptions.addEventListener('click', function(e) {
+            const target = e.target.closest('.pm-option');
+            if (!target) return;
+            const feeling = target.dataset.feeling;
+            postMealOverlay.classList.remove('active');
+
+            sessionData.postFeeling = feeling;
+            const record = {
+                timestamp: new Date().toISOString(),
+                stopValue: currentValue,
+                postFeeling: feeling,
+                triggeredGold: sessionData.triggeredGold,
+                duration: sessionData.startTime ? Math.floor((Date.now() - sessionData.startTime) / 60) : 0
+            };
+            history.push(record);
+            saveHistory();
+            loadHistory();
+            resetAll();
+            updateDashboardInsight();
+            timerHint.innerText = '✅ 已记录！点击开始下一餐';
+            // 确保小贴士显示
+            if (currentValue > 0) {
+                verifyTip.classList.add('show');
+            }
+        });
+
+        // ============================================================
+        // 2️⃣ 个性化洞察：从“平均值”升级为“趋势分析”
+        // ============================================================
+        function updateDashboardInsight() {
+            const n = history.length;
+
+            if (n === 0) {
+                insightText.innerText = '还没有记录。吃完第一餐后，专属你的规律就会开始浮现。';
+                return;
+            }
+
+            if (n < 3) {
+                insightText.innerText = `已记录 ${n} 次，再记录 ${3 - n} 次后，专属你的信号规律就会出现。继续加油！`;
+                return;
+            }
+
+            // ---- 基础统计 ----
+            const goldCount = history.filter(h => h.triggeredGold).length;
+            const goldRate = Math.round((goldCount / n) * 100);
+
+            const justRecords = history.filter(h => h.postFeeling === 'just');
+            const overRecords = history.filter(h => h.postFeeling === 'over');
+            const underRecords = history.filter(h => h.postFeeling === 'under');
+
+            const avgJust = justRecords.length ? Math.round(justRecords.reduce((s, h) => s + h.stopValue, 0) / justRecords.length) : null;
+            const avgOver = overRecords.length ? Math.round(overRecords.reduce((s, h) => s + h.stopValue, 0) / overRecords.length) : null;
+            const avgUnder = underRecords.length ? Math.round(underRecords.reduce((s, h) => s + h.stopValue, 0) / underRecords.length) : null;
+
+            // ---- 趋势分析（核心升级）：最近5次的线性回归斜率 ----
+            const recent = history.slice(-5);
+            const m = recent.length;
+
+            let trendText = '';
+            let slope = 0;
+            let recommendation = '';
+
+            if (m >= 3) {
+                // 计算线性回归斜率：x = 索引(0,1,2...), y = stopValue
+                const indices = recent.map((_, i) => i);
+                const values = recent.map(h => h.stopValue);
+                const sumX = indices.reduce((a, b) => a + b, 0);
+                const sumY = values.reduce((a, b) => a + b, 0);
+                const sumXY = indices.reduce((s, x, i) => s + x * values[i], 0);
+                const sumX2 = indices.reduce((s, x) => s + x * x, 0);
+                slope = (m * sumXY - sumX * sumY) / (m * sumX2 - sumX * sumX);
+
+                if (slope < -2) {
+                    trendText = '📉 最近你停得越来越早，感知力在提升！继续保持。';
+                } else if (slope > 2) {
+                    trendText = '📈 最近你停得比以前晚了，留意一下是否吃太快了？';
+                } else {
+                    trendText = '➡️ 最近你的停止点比较稳定，感知力保持得不错。';
+                }
+            } else {
+                trendText = '📊 记录次数还不够多，趋势分析需要至少3次最近记录。';
+            }
+
+            // ---- 推荐参考线 ----
+            let refLine = null;
+            if (justRecords.length >= 2) {
+                // 用“刚刚好”记录的平均值 × 0.95
+                refLine = Math.round(avgJust * 0.95);
+            } else if (n >= 5) {
+                // 如果“刚刚好”记录少于2条，用整体平均 × 0.9
+                const overallAvg = history.reduce((s, h) => s + h.stopValue, 0) / n;
+                refLine = Math.round(overallAvg * 0.9);
+            }
+
+            // ---- 构建洞察文本 ----
+            let lines = [];
+
+            // 1. 黄金信号捕捉率
+            lines.push(`✨ 黄金信号捕捉率：${goldRate}%（${goldCount}/${n}次）`);
+
+            // 2. 趋势
+            if (m >= 3) {
+                lines.push(trendText);
+            }
+
+            // 3. 匹配度分析
+            if (avgJust !== null && avgOver !== null && (avgOver - avgJust) >= 5) {
+                lines.push(`📊 “刚刚好”平均停 ${avgJust}%，“有点撑”平均停 ${avgOver}%，差了 ${avgOver - avgJust}%——这 ${avgOver - avgJust}% 就是关键。`);
+            } else if (avgJust !== null && avgUnder !== null && (avgJust - avgUnder) >= 5) {
+                lines.push(`📊 “刚刚好”平均停 ${avgJust}%，“还没饱”平均停 ${avgUnder}%，差了 ${avgJust - avgUnder}%——你还可以再多吃一点。`);
+            } else if (avgJust !== null) {
+                lines.push(`📊 “刚刚好”时你平均停在 ${avgJust}%。`);
+            }
+
+            // 4. 推荐参考线
+            if (refLine !== null) {
+                lines.push(`🎯 建议将 **${refLine}%** 作为你的个人七分饱参考线。`);
+            }
+
+            // 5. 如果记录>=8条，增加一段趋势总结
+            if (n >= 8 && m >= 3) {
+                const first3 = history.slice(0, 3).reduce((s, h) => s + h.stopValue, 0) / 3;
+                const last3 = history.slice(-3).reduce((s, h) => s + h.stopValue, 0) / 3;
+                if (last3 < first3 - 3) {
+                    lines.push(`📈 对比最初和最近，你的停止点下降了 ${Math.round(first3 - last3)}%，感知力明显进步！`);
+                } else if (last3 > first3 + 3) {
+                    lines.push(`📉 对比最初和最近，你的停止点上升了 ${Math.round(last3 - first3)}%，建议回顾一下最近的吃饭节奏。`);
+                } else {
+                    lines.push(`📊 从最初到现在，你的停止点保持稳定，感知力已经形成习惯。`);
+                }
+            }
+
+            insightText.innerText = lines.join('\n');
+        }
+
+        function renderHistory() {
+            if (!history.length) {
+                historyList.innerHTML = '<div class="empty-history">还没有记录</div>';
+                return;
+            }
+            let html = '';
+            const recent = [...history].reverse().slice(0, 20);
+            recent.forEach(h => {
+                const d = new Date(h.timestamp);
+                const timeStr = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+                let label = '🤔 继续', cls = 'fail';
+                if (h.triggeredGold) { label = '✨ 黄金信号'; cls = 'gold'; }
+                else if (h.postFeeling === 'over') { label = '⚠️ 吃撑'; cls = 'over'; }
+                else if (h.postFeeling === 'just') { label = '😊 刚好'; cls = 'gold'; }
+                html += `<div class="history-item"><span class="h-time">${timeStr} · ${h.stopValue}%</span><span class="h-result ${cls}">${label}</span></div>`;
+            });
+            historyList.innerHTML = html;
+        }
+
+        // ===== Dashboard 开关 =====
+        function openDashboard() {
+            dashboardView.classList.add('active');
+            updateDashboardInsight();
+            renderHistory();
+        }
+        function closeDashboard() {
+            dashboardView.classList.remove('active');
+        }
+
+        function clearAllData() {
+            if (confirm('确定清空所有历史数据吗？')) {
+                history = [];
+                saveHistory();
+                renderHistory();
+                updateDashboardInsight();
+                alert('已清空');
+            }
+        }
+
+        window.openDashboard = openDashboard;
+        window.closeDashboard = closeDashboard;
+        window.clearAllData = clearAllData;
+
+        // ===== 初始化 =====
+        resetAll();
+        updateDashboardInsight();
+
+        // 双击统计重置停止次数（第一版隐藏功能）
+        document.querySelector('.stats').addEventListener('dblclick', function() {
+            if (confirm('重置今日自律停止次数吗？')) {
+                stopCount = 0;
+                stopCountSpan.innerText = 0;
+                localStorage.setItem('sevenFullStopCount', 0);
+            }
+        });
+    })();
+</script>
+</body>
+</html>
